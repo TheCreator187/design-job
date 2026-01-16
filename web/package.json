@@ -1,0 +1,16 @@
+{
+  "name": "shadow-generator-web",
+  "version": "1.0.0",
+  "description": "Realistic Shadow Generator - Web Implementation",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "^5.3.3",
+    "vite": "^5.0.11"
+  }
+}
