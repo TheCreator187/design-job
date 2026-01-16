@@ -60,6 +60,12 @@ class ShadowGenerator:
                 self.foreground_rgb = self.foreground[:, :, :3]
                 # Refine alpha edges for better compositing
                 self.alpha = self._refine_mask_edges(self.alpha, self.foreground_rgb)
+            else:
+                # If no alpha, create mask using background removal
+                self.foreground_rgb = self.foreground
+                self.alpha = self._create_mask(self.foreground)
+                # Refine extracted mask
+                self.alpha = self._refine_mask_edges(self.alpha, self.foreground_rgb)
         
         # Load background
         self.background = cv2.imread(background_path)
@@ -71,12 +77,7 @@ class ShadowGenerator:
         if depth_map_path:
             self.depth_map = cv2.imread(depth_map_path, cv2.IMREAD_GRAYSCALE)
             if self.depth_map is None:
-                print(f"Warning: Could not load depth map: {depth_map_path}")    else:
-                # If no alpha, create mask using background removal
-                self.foreground_rgb = self.foreground
-                self.alpha = self._create_mask(self.foreground)
-                # Refine extracted mask
-                self.alpha = self._refine_mask_edges(self.alpha, self.foreground_rgb)
+                print(f"Warning: Could not load depth map: {depth_map_path}")
         
         # Resize background to match foreground if needed
         if self.background.shape[:2] != self.foreground_rgb.shape[:2]:
@@ -539,24 +540,7 @@ def main():
         args.background, 
         args.depth_map,
         auto_remove_bg=args.auto_remove_bg
-    tion (0-90)')
-    parser.add_argument('--intensity', type=float, default=0.7, help='Shadow intensity (0-1)')
-    parser.add_argument('--output-dir', default='output', help='Output directory')
-    
-    args = parser.parse_args()
-    
-    # Create output directory
-    output_dir = Path(args.output_dir)
-    output_dir.mkdir(exist_ok=True)
-    
-    print("🎨 Realistic Shadow Generator - Python")
-    print(f"📁 Foreground: {args.foreground}")
-    print(f"📁 Background: {args.background}")
-    print(f"☀️ Light Angle: {args.angle}°")
-    print(f"📐 Light Elevation: {args.elevation}°")
-    
-    # Generate shadow
-    generator = ShadowGenerator(args.foreground, args.background, args.depth_map)
+    )
     composite, shadow_only, mask_debug = generator.generate_shadow(
         light_angle=args.angle,
         light_elevation=args.elevation,
